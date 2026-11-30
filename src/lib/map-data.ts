@@ -15,8 +15,15 @@ export interface MapArt {
   /** Full-size art in pixels. Location x/y are measured on this. */
   width: number;
   height: number;
-  /** Single image used until the art is cut into tiles. */
+  /** Whole art as one image: used when there are no tiles, and as a small preview. */
   imageUrl: string;
+  /**
+   * Raster tile pyramid cut from the art by scripts/map/make-tiles.mjs (`{z}/{x}/{y}` template).
+   * Preferred over imageUrl: phones can't hold a single image this large as a GPU texture.
+   */
+  tiles?: { url: string; minZoom: number; maxZoom: number };
+  /** Colour drawn where there is no art (open sea and skipped tiles). */
+  background?: string;
 }
 
 export interface MapGroup {

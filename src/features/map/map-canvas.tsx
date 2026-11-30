@@ -121,19 +121,30 @@ export default function MapCanvas({
         style: {
           version: 8,
           sources: {
-            art: {
-              type: "image",
-              url: art.imageUrl,
-              coordinates: [
-                [b.west, b.north],
-                [b.east, b.north],
-                [b.east, b.south],
-                [b.west, b.south],
-              ],
-            },
+            art: art.tiles
+              ? {
+                  type: "raster",
+                  // Tile URLs must be absolute (MapLibre loads them in a worker). No `new URL()`:
+                  // it would percent-encode the {z}/{x}/{y} placeholders.
+                  tiles: [art.tiles.url.startsWith("/") ? window.location.origin + art.tiles.url : art.tiles.url],
+                  tileSize: 256,
+                  minzoom: art.tiles.minZoom,
+                  maxzoom: art.tiles.maxZoom,
+                  bounds: [b.west, b.south, b.east, b.north],
+                }
+              : {
+                  type: "image",
+                  url: art.imageUrl,
+                  coordinates: [
+                    [b.west, b.north],
+                    [b.east, b.north],
+                    [b.east, b.south],
+                    [b.west, b.south],
+                  ],
+                },
           },
           layers: [
-            { id: "sea", type: "background", paint: { "background-color": "#00b0cc" } },
+            { id: "sea", type: "background", paint: { "background-color": art.background ?? "#00b0cc" } },
             { id: "art", type: "raster", source: "art", paint: { "raster-fade-duration": 0 } },
           ],
         },

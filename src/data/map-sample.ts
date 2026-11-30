@@ -5,14 +5,20 @@ import type { MapCategory, MapDataset, MapGroup, MapLocation, MapRegionLabel } f
  * the official Leonida map, but the descriptions are placeholders. The page shows a
  * "sample markers" notice whenever this dataset is in use.
  *
- * Art: Rockstar's official "Visit Leonida" map, cropped to the inside of its frame
- * (public/map/leonida.webp). Positions are given in pixels of the uncropped 1461×2000 poster
- * (easy to read off the source image) and shifted by the crop below.
+ * Art: our own neon redraw of Leonida (public/map/tiles/leonida/v1, preview public/map/leonida.webp),
+ * traced from a private reference poster that is never published. See scripts/map/README.md.
+ * Positions are given in pixels of a 1461×2000 copy of that reference (easy to read off the source
+ * image), then scaled to the 5775×7900 original and shifted by the crop to the inside of its frame.
  */
 
-const CROP = { left: 51, top: 51 };
-export const MAP_ART_WIDTH = 1359;
-export const MAP_ART_HEIGHT = 1898;
+const SOURCE_SCALE = { x: 5775 / 1461, y: 7900 / 2000 };
+const CROP = { left: 202, top: 202 };
+export const MAP_ART_WIDTH = 5372;
+export const MAP_ART_HEIGHT = 7502;
+const toArt = ([x, y]: [number, number]) => ({
+  x: Math.round(x * SOURCE_SCALE.x) - CROP.left,
+  y: Math.round(y * SOURCE_SCALE.y) - CROP.top,
+});
 
 const groups: MapGroup[] = [
   { id: "places", title: "Places", section: "locations", order: 1 },
@@ -85,12 +91,23 @@ const locations: MapLocation[] = seeds.map(({ at, status, ...rest }) => ({
   ...rest,
   slug: slugify(rest.title),
   status: status ?? "confirmed",
-  x: at[0] - CROP.left,
-  y: at[1] - CROP.top,
+  ...toArt(at),
 }));
 
-// Place names are printed on the art itself, so no extra labels are drawn.
-const regions: MapRegionLabel[] = [];
+// The art carries no text, so town names are drawn as map labels (counties left out: they crowd the overview).
+const labelSeeds: [string, number, number][] = [
+  ["Vice City", 978, 1040],
+  ["Vice Beach", 1248, 979],
+  ["Port Gellhorn", 443, 715],
+  ["Ambrosia", 813, 715],
+  ["Millport", 963, 460],
+  ["Capri", 423, 1055],
+  ["Grassrivers", 659, 1325],
+  ["Hamlet", 819, 1371],
+  ["Key Lento", 831, 1665],
+  ["Mile Zero", 404, 1738],
+];
+const regions: MapRegionLabel[] = labelSeeds.map(([title, x, y]) => ({ slug: slugify(title), title, ...toArt([x, y]) }));
 
 export const SAMPLE_MAP: MapDataset = {
   art: {
@@ -99,6 +116,8 @@ export const SAMPLE_MAP: MapDataset = {
     width: MAP_ART_WIDTH,
     height: MAP_ART_HEIGHT,
     imageUrl: "/map/leonida.webp",
+    tiles: { url: "/map/tiles/leonida/v1/{z}/{x}/{y}.webp", minZoom: 8, maxZoom: 13 },
+    background: "#07131f",
   },
   groups,
   categories,
