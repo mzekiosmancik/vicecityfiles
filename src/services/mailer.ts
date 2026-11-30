@@ -79,3 +79,43 @@ export async function sendNewsletterSignup(email: string, meta: { source: string
     console.error("[newsletter] welcome email failed", error instanceof Error ? error.message : error);
   }
 }
+
+/**
+ * Sends a one-time sign-in link. Without SMTP credentials in local development the link is printed
+ * to the server log instead, so the flow can be tested end to end.
+ */
+export async function sendSignInLink(email: string, link: string) {
+  if (!isMailerConfigured()) {
+    if (process.env.NODE_ENV !== "production") {
+      console.info(`\n[accounts] Sign-in link for ${email} (dev, SMTP not configured):\n${link}\n`);
+      return;
+    }
+    throw new Error("SMTP is not configured");
+  }
+
+  const from = process.env.ACCOUNT_EMAIL_FROM || process.env.NEWSLETTER_FROM || `${SITE.name} <${config.user}>`;
+  await getTransporter().sendMail({
+    from,
+    to: email,
+    subject: `Your sign-in link — ${SITE.name}`,
+    text: [
+      `Sign in to ${SITE.name}:`,
+      ``,
+      link,
+      ``,
+      `This link works once and expires in 15 minutes.`,
+      `Didn't ask for it? You can ignore this email; nobody can sign in without the link.`,
+      ``,
+      `${SITE.name} — ${SITE.url}`,
+    ].join("\n"),
+    html: `
+      <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;color:#e7e3f0;background:#0d0b14;padding:32px;border-radius:12px">
+        <p style="font:600 11px monospace;letter-spacing:.25em;text-transform:uppercase;color:#00e5ff;margin:0 0 12px">${escapeHtml(SITE.name)} // Sign in</p>
+        <h1 style="margin:0 0 16px;font-size:24px;color:#ff2d95">Your sign-in link</h1>
+        <p style="line-height:1.6;margin:0 0 24px">Tap the button to sign in. It works once and expires in 15 minutes.</p>
+        <p style="margin:0 0 24px"><a href="${escapeHtml(link)}" style="display:inline-block;background:#ff2d95;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:8px">Sign in to ${escapeHtml(SITE.name)}</a></p>
+        <p style="line-height:1.6;margin:0 0 24px;color:#9a93ad;font-size:13px">Didn't ask for this? Ignore this email — nobody can sign in without the link.</p>
+        <p style="font-size:12px;color:#6f6884;margin:0;word-break:break-all">Or paste this link into your browser:<br><a href="${escapeHtml(link)}" style="color:#00e5ff">${escapeHtml(link)}</a></p>
+      </div>`,
+  });
+}

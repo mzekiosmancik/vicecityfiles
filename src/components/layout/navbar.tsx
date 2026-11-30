@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, Moon, Search, ShoppingCart, Sun, User, X } from "lucide-react";
+import { Menu, Moon, Search, ShoppingCart, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import { SearchDialog } from "@/components/shared/search-dialog";
+import { AccountMenu } from "@/features/account/account-menu";
 import { useCart } from "@/providers/cart-provider";
 import { NAV_LINKS, SITE } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -101,13 +102,7 @@ export function Navbar() {
             >
               {mounted && theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
             </button>
-            <Link
-              href="/community"
-              className="hidden rounded-md p-2 text-muted-foreground transition-colors hover:text-neon-purple sm:block"
-              aria-label="Account"
-            >
-              <User className="h-5 w-5" />
-            </Link>
+            <AccountMenu />
             <Link
               href="/store/cart"
               className="relative rounded-md p-2 text-muted-foreground transition-colors hover:text-neon-pink"

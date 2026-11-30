@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, Eye, EyeOff, RotateCcw, Search, X } from "lucide-react";
+import { ChevronDown, Cloud, CloudOff, Eye, EyeOff, Loader2, RotateCcw, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { MapCategory, MapDataset, MapLocation, MapSection } from "@/lib/map-data";
 import { mapIcon } from "@/features/map/map-icons";
+import type { SyncState } from "@/features/map/use-map-progress";
+import { useAccount } from "@/providers/account-provider";
 
 const SECTION_TITLES: Record<MapSection, string> = {
   locations: "Locations",
@@ -42,6 +44,9 @@ interface MapSidebarProps {
   onHideFound: (v: boolean) => void;
   onResetProgress: () => void;
   onPick: (id: string) => void;
+  syncState: SyncState;
+  mergedCount: number;
+  onDismissMerged: () => void;
 }
 
 export function MapSidebar({
@@ -58,6 +63,9 @@ export function MapSidebar({
   onHideFound,
   onResetProgress,
   onPick,
+  syncState,
+  mergedCount,
+  onDismissMerged,
 }: MapSidebarProps) {
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
 
@@ -199,6 +207,9 @@ export function MapSidebar({
                   </div>
                 </div>
               )}
+              {trackable.total > 0 && (
+                <SyncStatus syncState={syncState} mergedCount={mergedCount} onDismissMerged={onDismissMerged} />
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -332,6 +343,60 @@ export function MapSidebar({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Where progress is saved: this browser only (with a sign-in nudge) or the account. */
+function SyncStatus({
+  syncState,
+  mergedCount,
+  onDismissMerged,
+}: {
+  syncState: SyncState;
+  mergedCount: number;
+  onDismissMerged: () => void;
+}) {
+  const { status, openSignIn } = useAccount();
+  if (status === "loading") return null;
+
+  if (status === "signed-out") {
+    return (
+      <button
+        type="button"
+        onClick={() => openSignIn("Sign in to save your found markers and pick up on any device.")}
+        className="flex w-full items-center gap-2 rounded-md border border-dashed border-neon-blue/40 px-3 py-2 text-left text-xs text-muted-foreground transition-colors hover:border-neon-blue hover:text-foreground"
+      >
+        <CloudOff className="h-3.5 w-3.5 shrink-0 text-neon-blue" />
+        <span>
+          Saved in this browser only. <span className="text-neon-blue underline">Sign in to sync</span>
+        </span>
+      </button>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {mergedCount > 0 && (
+        <div className="flex items-start justify-between gap-2 rounded-md bg-neon-green/10 px-3 py-2 text-xs text-neon-green">
+          <span>
+            Added {mergedCount} marker{mergedCount === 1 ? "" : "s"} from this browser to your account.
+          </span>
+          <button type="button" onClick={onDismissMerged} aria-label="Dismiss" className="shrink-0 hover:text-foreground">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+      <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        {syncState === "syncing" ? (
+          <Loader2 className="h-3 w-3 animate-spin" />
+        ) : syncState === "offline" ? (
+          <CloudOff className="h-3 w-3 text-neon-yellow" />
+        ) : (
+          <Cloud className="h-3 w-3 text-neon-green" />
+        )}
+        {syncState === "offline" ? "Offline — will sync when back" : syncState === "syncing" ? "Syncing…" : "Synced to your account"}
+      </p>
     </div>
   );
 }

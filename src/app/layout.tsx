@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Orbitron } from "next/font/google";
 import Script from "next/script";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { AccountProvider } from "@/providers/account-provider";
 import { CartProvider } from "@/providers/cart-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { buildMetadata, JsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
@@ -44,13 +45,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
         <JsonLd data={[websiteJsonLd(), organizationJsonLd()]} />
         <ThemeProvider>
-          <CartProvider>
-            <Navbar />
-            <main id="main" className="min-h-screen">
-              {children}
-            </main>
-            <Footer />
-          </CartProvider>
+          <AccountProvider>
+            <CartProvider>
+              <Navbar />
+              <main id="main" className="min-h-screen">
+                {children}
+              </main>
+              <Footer />
+            </CartProvider>
+          </AccountProvider>
         </ThemeProvider>
       </body>
     </html>

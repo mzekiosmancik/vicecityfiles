@@ -34,7 +34,8 @@ export function MapExplorer({ data }: { data: MapDataset }) {
   const [editMode, setEditMode] = useState(false);
   const urlLoaded = useRef(false);
 
-  const { found, toggleFound, hideFound, setHideFound, resetProgress } = useMapProgress(data.art.slug);
+  const { found, toggleFound, hideFound, setHideFound, resetProgress, syncState, mergedCount, dismissMerged } =
+    useMapProgress(data.art.slug);
 
   const selected = selectedId ? data.locations.find((l) => l.id === selectedId) ?? null : null;
 
@@ -141,8 +142,11 @@ export function MapExplorer({ data }: { data: MapDataset }) {
     onShowAll: () => setVisible(new Set(data.categories.map((c) => c.id))),
     onHideAll: () => setVisible(new Set()),
     onHideFound: setHideFound,
-    onResetProgress: resetProgress,
+    onResetProgress: () => void resetProgress(),
     onPick: pick,
+    syncState,
+    mergedCount,
+    onDismissMerged: dismissMerged,
   };
 
   const shareUrl = selected

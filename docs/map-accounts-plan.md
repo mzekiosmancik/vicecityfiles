@@ -1,6 +1,6 @@
 # Accounts and synced map progress: plan
 
-Status: plan only, nothing built yet. It follows on from [interactive-map-plan.md](interactive-map-plan.md), section 3.6, phase 2.
+Status (2026-11-30): **A1 sign-in and A2 synced progress are built** (Next.js routes under `src/app/api/account/`, the plugin in `wordpress/vcf-accounts/`), tested locally against the dev stand-in. Production needs the setup steps in section 7. A3–A5 are not started. It follows on from [interactive-map-plan.md](interactive-map-plan.md), section 3.6, phase 2.
 
 Reference: we reviewed IGN's GTA 6 Leonida map on 2026-11-30, both signed out and signed in. Only its features and flows were studied. No data, art or code was taken.
 
