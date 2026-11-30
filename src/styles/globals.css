@@ -145,3 +145,16 @@
     animation-play-state: paused;
   }
 }
+
+/* Interactive map: region names drawn as HTML labels over the canvas */
+.vcf-map-region-label {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(231, 227, 240, 0.82);
+  text-shadow: 0 0 2px #000, 0 0 10px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
