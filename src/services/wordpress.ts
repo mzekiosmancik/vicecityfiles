@@ -6,6 +6,9 @@ import {
   GET_ALL_ARTICLE_SLUGS,
   GET_GALERY_ITEMS,
   GET_MAP_IMAGE,
+  GET_MAP_CATEGORIES,
+  GET_MAP_LOCATIONS,
+  GET_MAP_LOCATIONS_NO_EXTRAS,
   wikiEntriesQuery,
   wikiEntryBySlugQuery,
 } from "@/graphql/queries";
@@ -15,6 +18,8 @@ import { htmlToText } from "@/lib/html";
 import type { Article, ImageAsset, MediaItem, MediaKind, WikiCategorySlug, WikiEntry } from "@/types";
 import { parseMediaKind, parseYouTubeId, youtubeThumbnail } from "@/lib/media";
 import { RUMOR_LEVELS, type RumorLevel } from "@/lib/constants";
+import type { MapCategory, MapDataset, MapGroup, MapLocation, MapSection, MapStatus } from "@/lib/map-data";
+import { LEONIDA_MAP } from "@/data/map-leonida";
 
 /* ── WPGraphQL response shapes ──────────────────────── */
 
@@ -337,4 +342,148 @@ export async function getMapImage(): Promise<ImageAsset | null> {
     width: item.mediaDetails?.width,
     height: item.mediaDetails?.height,
   };
+}
+
+/* ── Public API: interactive map ────────────────────── */
+
+type AcfSelect = string | string[] | null | undefined;
+const firstOf = (v: AcfSelect) => (Array.isArray(v) ? v[0] : v) ?? undefined;
+
+interface WpMapCategoryNode {
+  databaseId: number;
+  slug: string;
+  name: string;
+  parentDatabaseId: number | null;
+  mapcategoryfields?: {
+    icon?: AcfSelect;
+    color?: string | null;
+    order?: number | null;
+    section?: AcfSelect;
+    visible?: boolean | null;
+    trackable?: boolean | null;
+    info?: string | null;
+  } | null;
+}
+
+interface WpMapLocationNode {
+  slug: string;
+  title: string;
+  content?: string | null;
+  mapCategories?: { nodes: { slug: string }[] };
+  featuredImage?: { node: { sourceUrl: string; altText: string } } | null;
+  maplocationfields?: {
+    x?: number | null;
+    y?: number | null;
+    status?: AcfSelect;
+    spoiler?: boolean | null;
+    map?: AcfSelect;
+    videoUrl?: string | null;
+    sourceCredit?: string | null;
+    photo?: { node: { sourceUrl: string; altText: string } } | null;
+    region?: { nodes: { slug: string; title?: string | null }[] } | null;
+  } | null;
+  mapExtras?: { approximate?: boolean | null; regionSlug?: string | null; regionTitle?: string | null } | null;
+}
+
+const MAP_SECTIONS: MapSection[] = ["locations", "collectibles", "activities"];
+const MAP_STATUSES: MapStatus[] = ["confirmed", "likely", "rumor"];
+const MAP_PAGE = 100; // WPGraphQL's default maximum per page
+const MAP_MAX_PAGES = 50;
+
+/**
+ * Interactive-map data from WordPress (ACF map fields plus the VCF Map Tools plugin). Location and category ids are their slugs,
+ * so "found" progress stays valid when the map moves from the built-in dataset to WordPress.
+ * Falls back to the built-in Leonida dataset while WordPress has no map locations (or is down).
+ */
+export async function getMapData(): Promise<MapDataset> {
+  const tags = ["wordpress", "map"];
+  const catData = await fetchGraphQL<{ mapCategories: { nodes: WpMapCategoryNode[] } }>(GET_MAP_CATEGORIES, {}, { tags });
+  const terms = catData?.mapCategories?.nodes ?? [];
+  if (!terms.length) return LEONIDA_MAP;
+
+  type Page = { mapLocations: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: WpMapLocationNode[] } };
+  // Without the VCF Map Tools plugin `mapExtras` doesn't exist, so fall back to the plain query.
+  let query = GET_MAP_LOCATIONS;
+  const nodes: WpMapLocationNode[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < MAP_MAX_PAGES; page++) {
+    let data: Page | null = await fetchGraphQL<Page>(query, { first: MAP_PAGE, after }, { tags });
+    if (!data && page === 0 && query === GET_MAP_LOCATIONS) {
+      query = GET_MAP_LOCATIONS_NO_EXTRAS;
+      data = await fetchGraphQL<Page>(query, { first: MAP_PAGE, after }, { tags });
+    }
+    if (!data?.mapLocations) break;
+    nodes.push(...data.mapLocations.nodes);
+    if (!data.mapLocations.pageInfo.hasNextPage) break;
+    after = data.mapLocations.pageInfo.endCursor;
+  }
+  if (!nodes.length) return LEONIDA_MAP;
+
+  const isGroup = (t: WpMapCategoryNode) => !t.parentDatabaseId;
+  const groupSlugById = new Map(terms.filter(isGroup).map((t) => [t.databaseId, t.slug]));
+
+  const groups: MapGroup[] = terms.filter(isGroup).map((t, i) => {
+    const section = firstOf(t.mapcategoryfields?.section) as MapSection | undefined;
+    return {
+      id: t.slug,
+      title: t.name,
+      section: section && MAP_SECTIONS.includes(section) ? section : "locations",
+      order: t.mapcategoryfields?.order ?? i,
+    };
+  });
+
+  const categories: MapCategory[] = terms
+    .filter((t) => !isGroup(t) && groupSlugById.has(t.parentDatabaseId!))
+    .map((t, i) => ({
+      id: t.slug,
+      slug: t.slug,
+      title: t.name,
+      groupId: groupSlugById.get(t.parentDatabaseId!)!,
+      icon: firstOf(t.mapcategoryfields?.icon) || "pin",
+      color: t.mapcategoryfields?.color || "#00e5ff",
+      order: t.mapcategoryfields?.order ?? i,
+      visible: t.mapcategoryfields?.visible ?? true,
+      trackable: t.mapcategoryfields?.trackable ?? false,
+      ...(t.mapcategoryfields?.info ? { info: t.mapcategoryfields.info } : {}),
+    }));
+  const categoryIds = new Set(categories.map((c) => c.id));
+
+  const { width, height } = LEONIDA_MAP.art;
+  const locations: MapLocation[] = [];
+  for (const n of nodes) {
+    const f = n.maplocationfields ?? {};
+    const extras = n.mapExtras ?? {};
+    const categoryId = n.mapCategories?.nodes.find((c) => categoryIds.has(c.slug))?.slug;
+    const mapSlug = firstOf(f.map);
+    if (!categoryId || (mapSlug && mapSlug !== LEONIDA_MAP.art.slug)) continue;
+    if (f.x == null || f.y == null || f.x < 0 || f.y < 0 || f.x > width || f.y > height) continue;
+    const status = firstOf(f.status) as MapStatus | undefined;
+    const description = n.content ? stripHtml(n.content) : "";
+    const image = f.photo?.node ?? n.featuredImage?.node;
+    const acfRegion = f.region?.nodes?.[0];
+    const region = extras.regionSlug
+      ? { slug: extras.regionSlug, title: extras.regionTitle || extras.regionSlug }
+      : acfRegion
+        ? { slug: acfRegion.slug, title: acfRegion.title || acfRegion.slug }
+        : undefined;
+    locations.push({
+      id: n.slug,
+      slug: n.slug,
+      title: n.title,
+      categoryId,
+      x: f.x,
+      y: f.y,
+      status: status && MAP_STATUSES.includes(status) ? status : "confirmed",
+      ...(description ? { description } : {}),
+      ...(image?.sourceUrl ? { image: { url: image.sourceUrl, alt: image.altText || n.title } } : {}),
+      ...(region ? { region } : {}),
+      ...(f.spoiler ? { spoiler: true } : {}),
+      ...(extras.approximate ? { approximate: true } : {}),
+      ...(f.sourceCredit ? { credit: f.sourceCredit } : {}),
+      ...(f.videoUrl ? { videoUrl: f.videoUrl } : {}),
+    });
+  }
+  if (!locations.length) return LEONIDA_MAP;
+
+  return { art: LEONIDA_MAP.art, groups, categories, locations, regions: LEONIDA_MAP.regions, sample: false };
 }

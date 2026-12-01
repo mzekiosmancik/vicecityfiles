@@ -63,6 +63,8 @@ export interface MapLocation {
   spoiler?: boolean;
   videoUrl?: string;
   credit?: string;
+  /** The pin sits on its town or district, not the exact spot yet. */
+  approximate?: boolean;
   /** Link to the matching wiki entry or article. */
   link?: { href: string; label: string };
 }

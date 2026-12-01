@@ -344,3 +344,88 @@ export const GET_MAP_IMAGE = /* GraphQL */ `
     }
   }
 `;
+
+/*
+ * Interactive map: `map_location` post type (ACF group `maplocationfields`) and `map_category`
+ * taxonomy (ACF group `mapcategoryfields`). Top-level map categories are groups; their children are
+ * the categories shown on the map. `mapExtras` comes from the VCF Map Tools plugin.
+ */
+export const GET_MAP_CATEGORIES = /* GraphQL */ `
+  query GetMapCategories {
+    mapCategories(first: 100, where: { hideEmpty: false }) {
+      nodes {
+        databaseId
+        slug
+        name
+        parentDatabaseId
+        mapcategoryfields {
+          icon
+          color
+          order
+          section
+          visible
+          trackable
+          info
+        }
+      }
+    }
+  }
+`;
+
+export const GET_MAP_LOCATIONS = /* GraphQL */ `
+  query GetMapLocations($first: Int!, $after: String) {
+    mapLocations(first: $first, after: $after, where: { status: PUBLISH }) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      nodes {
+        slug
+        title
+        content
+        mapCategories {
+          nodes {
+            slug
+          }
+        }
+        featuredImage {
+          node {
+            sourceUrl
+            altText
+          }
+        }
+        maplocationfields {
+          x
+          y
+          status
+          spoiler
+          map
+          videoUrl
+          sourceCredit
+          photo {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+          region {
+            nodes {
+              slug
+              ... on NodeWithTitle {
+                title
+              }
+            }
+          }
+        }
+        mapExtras {
+          approximate
+          regionSlug
+          regionTitle
+        }
+      }
+    }
+  }
+`;
+
+/** Same as GET_MAP_LOCATIONS for a WordPress without the VCF Map Tools plugin (no `mapExtras`). */
+export const GET_MAP_LOCATIONS_NO_EXTRAS = GET_MAP_LOCATIONS.replace(/\n\s*mapExtras \{[^}]*\}/, "");

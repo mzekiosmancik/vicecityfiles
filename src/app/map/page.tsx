@@ -3,8 +3,7 @@ import { MapExplorer } from "@/features/map/map-explorer";
 import { ViceMap } from "@/features/map/vice-map";
 import { buildMetadata } from "@/lib/seo";
 import { buildMapRegions } from "@/lib/map";
-import { SAMPLE_MAP } from "@/data/map-sample";
-import { getAllWikiEntries, getMapImage } from "@/services/wordpress";
+import { getAllWikiEntries, getMapData, getMapImage } from "@/services/wordpress";
 
 export const revalidate = 300;
 
@@ -16,10 +15,8 @@ export const metadata = buildMetadata({
 });
 
 export default async function MapPage() {
-  const [entries, mapImage] = await Promise.all([getAllWikiEntries(), getMapImage()]);
+  const [entries, mapImage, data] = await Promise.all([getAllWikiEntries(), getMapImage(), getMapData()]);
   const regions = buildMapRegions(entries);
-  // Phase 1: design runs on sample data. Phase 2 swaps in getMapData() from WordPress.
-  const data = SAMPLE_MAP;
 
   return (
     <>

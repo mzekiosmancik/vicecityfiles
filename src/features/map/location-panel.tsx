@@ -78,9 +78,18 @@ export function LocationPanel({ location, category, found, onToggleFound, onClos
         {location.region && (
           <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
             <MapPin className="h-3.5 w-3.5 text-neon-pink" />
-            <Link href={`/wiki/locations/${location.region.slug}`} className="hover:text-neon-blue">
-              {location.region.title}
-            </Link>
+            {location.region.slug.endsWith("-county") ? (
+              location.region.title
+            ) : (
+              <Link href={`/wiki/locations/${location.region.slug}`} className="hover:text-neon-blue">
+                {location.region.title}
+              </Link>
+            )}
+          </p>
+        )}
+        {location.approximate && (
+          <p className="mt-2 rounded border border-neon-yellow/25 bg-neon-yellow/5 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-neon-yellow/90">
+            Approximate position: in the right area, exact spot not verified yet
           </p>
         )}
 
