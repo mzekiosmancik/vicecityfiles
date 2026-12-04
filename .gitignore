@@ -32,3 +32,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/.data/
+
+# Private map reference art (not ours to publish)
+/map-source/
