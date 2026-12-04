@@ -33,9 +33,22 @@ const errors = [];
 const catIds = new Set(CATEGORIES.map((c) => c[0]));
 const groupIds = new Set(GROUPS.map((g) => g.id));
 
-const categories = CATEGORIES.map(([id, title, groupId, icon, color, visible, trackable, info], i) => {
+const categories = CATEGORIES.map(([id, title, groupId, icon, color, visible, trackable, info, counts], i) => {
   if (!groupIds.has(groupId)) errors.push(`category ${id}: unknown group ${groupId}`);
-  return { id, slug: id, title, groupId, icon, color, order: i + 1, visible, trackable, ...(info ? { info } : {}) };
+  return {
+    id,
+    slug: id,
+    title,
+    groupId,
+    icon,
+    color,
+    order: i + 1,
+    visible,
+    trackable,
+    ...(info ? { info } : {}),
+    ...(counts?.total ? { total: counts.total } : {}),
+    ...(counts?.needed ? { needed: counts.needed } : {}),
+  };
 });
 
 /* Base points */

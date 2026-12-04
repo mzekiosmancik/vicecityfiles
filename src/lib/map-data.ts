@@ -47,6 +47,9 @@ export interface MapCategory {
   /** Collectibles: gets "Mark as found" and progress counts. */
   trackable: boolean;
   info?: string;
+  /** How many the game has, and how many 100% completion asks for (not the number of pins). */
+  total?: number;
+  needed?: number;
 }
 
 export interface MapLocation {

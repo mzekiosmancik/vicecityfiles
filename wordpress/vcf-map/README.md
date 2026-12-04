@@ -10,6 +10,9 @@ ACF group `mapcategoryfields`). It doesn't register those again. It adds:
   - A region for places outside the wiki regions, such as counties.
   - An editor-only photo reference and "screenshot to capture" note.
 - GraphQL `mapLocation { mapExtras { approximate regionSlug regionTitle } }`, read by the site.
+- **In-game counts on each map category** (since 1.1): *In-game total* and *Needed for 100%*,
+  editable on the category screen and exposed as `mapCategory { mapCounts { total needed } }`.
+  These are what the game has, not the number of pins.
 - An instant refresh of the site's map cache whenever a location or category is saved (optional).
 
 The site (`getMapData()` in `src/services/wordpress.ts`) reads WordPress. It shows the built-in
@@ -38,8 +41,10 @@ Pick one:
 Running it again only adds new locations. Tick **Also update existing** (or pass `--update`) to refresh
 the others; positions you've already fixed (Approximate unticked) are never moved.
 
-The importer creates 9 group terms and 39 category terms under them. It fills the ACF fields `icon`,
-`color`, `order`, `section`, `visible`, `trackable` and `info`. For locations it fills `x`, `y`,
+The importer creates 11 group terms and 56 category terms under them. It fills the ACF fields `icon`,
+`color`, `order`, `section`, `visible`, `trackable` and `info`, plus the in-game counts.
+Categories without any pins yet (stunt jumps, collectible cards, stick-ups…) are created so editors
+can start adding locations, but the public map hides a category until it has at least one pin. For locations it fills `x`, `y`,
 `status`, `spoiler`, `map` and `sourceCredit`. It matches ACF fields by name, so `video_url` and
 `videoUrl` both work. The existing "Collectibles" term is reused as the Collectibles group. The
 "test location" post isn't touched; delete it, because its x/y are outside the map.

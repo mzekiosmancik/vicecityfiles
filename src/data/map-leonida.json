@@ -32,28 +32,40 @@
    "order": 5
   },
   {
+   "id": "stunts",
+   "title": "Stunts",
+   "section": "activities",
+   "order": 6
+  },
+  {
+   "id": "robberies",
+   "title": "Robberies",
+   "section": "activities",
+   "order": 7
+  },
+  {
    "id": "characters",
    "title": "Side Characters",
    "section": "activities",
-   "order": 6
+   "order": 8
   },
   {
    "id": "gangs",
    "title": "Gangs",
    "section": "activities",
-   "order": 7
+   "order": 9
   },
   {
    "id": "collectibles",
    "title": "Collectibles",
    "section": "collectibles",
-   "order": 8
+   "order": 10
   },
   {
    "id": "secrets",
    "title": "Secrets & Easter Eggs",
    "section": "collectibles",
-   "order": 9
+   "order": 11
   }
  ],
  "categories": [
@@ -166,19 +178,8 @@
    "order": 10,
    "visible": false,
    "trackable": false,
-   "info": "Repair, respray, and register a stolen car so it's yours to keep."
-  },
-  {
-   "id": "banks",
-   "slug": "banks",
-   "title": "Banks",
-   "groupId": "services",
-   "icon": "bank",
-   "color": "#39ff88",
-   "order": 11,
-   "visible": false,
-   "trackable": false,
-   "info": "22 robbable banks: 14 small branches and 8 with vaults."
+   "info": "Repair, respray, and register a stolen car so it's yours to keep.",
+   "total": 19
   },
   {
    "id": "gun-stores",
@@ -187,9 +188,11 @@
    "groupId": "services",
    "icon": "weapon",
    "color": "#ff4d4d",
-   "order": 12,
+   "order": 11,
    "visible": false,
-   "trackable": false
+   "trackable": false,
+   "info": "Four tiers: standard, expanded, hunting and limited stock.",
+   "total": 24
   },
   {
    "id": "mod-shops",
@@ -198,20 +201,50 @@
    "groupId": "services",
    "icon": "wrench",
    "color": "#ffe14d",
-   "order": 13,
+   "order": 12,
    "visible": false,
-   "trackable": false
+   "trackable": false,
+   "info": "Each shop specialises in one kind of vehicle. Two are Ultimate Edition only.",
+   "total": 14
   },
   {
-   "id": "payday-loans",
-   "slug": "payday-loans",
-   "title": "Payday Loans",
+   "id": "clothing-stores",
+   "slug": "clothing-stores",
+   "title": "Clothing Stores",
    "groupId": "services",
-   "icon": "money",
-   "color": "#a3e635",
+   "icon": "clothing",
+   "color": "#f472b6",
+   "order": 13,
+   "visible": false,
+   "trackable": false,
+   "info": "From thrift and streetwear to formal and swimwear.",
+   "total": 67
+  },
+  {
+   "id": "salons",
+   "slug": "salons",
+   "title": "Barbers & Salons",
+   "groupId": "services",
+   "icon": "salon",
+   "color": "#22d3ee",
    "order": 14,
    "visible": false,
-   "trackable": false
+   "trackable": false,
+   "info": "Barber, unisex and beauty salons.",
+   "total": 18
+  },
+  {
+   "id": "tattoo-parlors",
+   "slug": "tattoo-parlors",
+   "title": "Tattoo Parlors",
+   "groupId": "services",
+   "icon": "tattoo",
+   "color": "#e879f9",
+   "order": 15,
+   "visible": false,
+   "trackable": false,
+   "info": "Each parlor has its own style.",
+   "total": 11
   },
   {
    "id": "fences",
@@ -220,10 +253,11 @@
    "groupId": "services",
    "icon": "money",
    "color": "#f59e0b",
-   "order": 15,
+   "order": 16,
    "visible": false,
    "trackable": false,
-   "info": "Where to sell stolen goods. Each fence opens in a later chapter."
+   "info": "Where to sell stolen goods. Each fence opens in a later chapter.",
+   "total": 4
   },
   {
    "id": "nightlife",
@@ -232,7 +266,7 @@
    "groupId": "services",
    "icon": "club",
    "color": "#c084fc",
-   "order": 16,
+   "order": 17,
    "visible": false,
    "trackable": false
   },
@@ -243,7 +277,7 @@
    "groupId": "services",
    "icon": "store",
    "color": "#ff7849",
-   "order": 17,
+   "order": 18,
    "visible": false,
    "trackable": false
   },
@@ -254,10 +288,11 @@
    "groupId": "properties",
    "icon": "house",
    "color": "#00e5ff",
-   "order": 18,
+   "order": 19,
    "visible": true,
    "trackable": false,
-   "info": "Unlocked by the story; homes can't be bought."
+   "info": "Unlocked by the story; homes can't be bought.",
+   "total": 5
   },
   {
    "id": "garages",
@@ -266,10 +301,11 @@
    "groupId": "properties",
    "icon": "garage",
    "color": "#38bdf8",
-   "order": 19,
+   "order": 20,
    "visible": false,
    "trackable": false,
-   "info": "Bought in the phone's real-estate app, or earned through missions."
+   "info": "Bought in the phone's real-estate app, or earned through missions.",
+   "total": 18
   },
   {
    "id": "unique-vehicles",
@@ -278,7 +314,7 @@
    "groupId": "properties",
    "icon": "car",
    "color": "#ffe14d",
-   "order": 20,
+   "order": 21,
    "visible": false,
    "trackable": false
   },
@@ -289,7 +325,7 @@
    "groupId": "properties",
    "icon": "lock",
    "color": "#94a3b8",
-   "order": 21,
+   "order": 22,
    "visible": false,
    "trackable": false
   },
@@ -300,9 +336,52 @@
    "groupId": "activities",
    "icon": "race",
    "color": "#00e5ff",
-   "order": 22,
+   "order": 23,
    "visible": true,
-   "trackable": false
+   "trackable": true,
+   "info": "Seven venues, from Gellhorn International Raceway to the Hit 'N Run street races.",
+   "total": 40,
+   "needed": 30
+  },
+  {
+   "id": "drone-trials",
+   "slug": "drone-trials",
+   "title": "Drone Time Trials",
+   "groupId": "activities",
+   "icon": "drone",
+   "color": "#a3e635",
+   "order": 24,
+   "visible": false,
+   "trackable": true,
+   "info": "14 launch spots with three trials each.",
+   "total": 42,
+   "needed": 42
+  },
+  {
+   "id": "basketball-hoops",
+   "slug": "basketball-hoops",
+   "title": "Basketball Hoops",
+   "groupId": "activities",
+   "icon": "hoop",
+   "color": "#ff7849",
+   "order": 25,
+   "visible": false,
+   "trackable": true,
+   "total": 100,
+   "needed": 90
+  },
+  {
+   "id": "pool-tables",
+   "slug": "pool-tables",
+   "title": "Pool Opponents",
+   "groupId": "activities",
+   "icon": "arcade",
+   "color": "#38bdf8",
+   "order": 26,
+   "visible": false,
+   "trackable": true,
+   "total": 7,
+   "needed": 5
   },
   {
    "id": "golf",
@@ -311,9 +390,11 @@
    "groupId": "activities",
    "icon": "flag",
    "color": "#39ff88",
-   "order": 23,
+   "order": 27,
    "visible": false,
-   "trackable": false
+   "trackable": false,
+   "info": "Two full courses and three mini-golf courses.",
+   "total": 5
   },
   {
    "id": "shooting-ranges",
@@ -322,9 +403,10 @@
    "groupId": "activities",
    "icon": "target",
    "color": "#ff4d4d",
-   "order": 24,
+   "order": 28,
    "visible": false,
-   "trackable": false
+   "trackable": false,
+   "total": 2
   },
   {
    "id": "hunting",
@@ -333,7 +415,7 @@
    "groupId": "activities",
    "icon": "target",
    "color": "#f59e0b",
-   "order": 25,
+   "order": 29,
    "visible": false,
    "trackable": false,
    "info": "Jason only, through Bret Vogel from Chapter 2."
@@ -345,9 +427,12 @@
    "groupId": "activities",
    "icon": "sparkle",
    "color": "#c084fc",
-   "order": 26,
+   "order": 30,
    "visible": false,
-   "trackable": true
+   "trackable": true,
+   "info": "18 sessions at 10 spots; 100% needs 15 sessions.",
+   "total": 18,
+   "needed": 15
   },
   {
    "id": "water-activities",
@@ -356,9 +441,116 @@
    "groupId": "activities",
    "icon": "boat",
    "color": "#38bdf8",
-   "order": 27,
+   "order": 31,
    "visible": false,
    "trackable": false
+  },
+  {
+   "id": "stunt-jumps",
+   "slug": "stunt-jumps",
+   "title": "Stunt Jumps",
+   "groupId": "stunts",
+   "icon": "jump",
+   "color": "#ffe14d",
+   "order": 32,
+   "visible": false,
+   "trackable": true,
+   "info": "Stunts of all four kinds count toward 300 of 397 for 100%.",
+   "total": 130
+  },
+  {
+   "id": "under-the-bridge",
+   "slug": "under-the-bridge",
+   "title": "Under the Bridge",
+   "groupId": "stunts",
+   "icon": "plane",
+   "color": "#38bdf8",
+   "order": 33,
+   "visible": false,
+   "trackable": true,
+   "info": "Fly a plane under the bridge.",
+   "total": 202
+  },
+  {
+   "id": "knife-flights",
+   "slug": "knife-flights",
+   "title": "Knife Flights",
+   "groupId": "stunts",
+   "icon": "plane",
+   "color": "#ff4d4d",
+   "order": 34,
+   "visible": false,
+   "trackable": true,
+   "info": "Fly sideways through a narrow gap.",
+   "total": 40
+  },
+  {
+   "id": "base-jumps",
+   "slug": "base-jumps",
+   "title": "BASE Jumps",
+   "groupId": "stunts",
+   "icon": "parachute",
+   "color": "#a855f7",
+   "order": 35,
+   "visible": false,
+   "trackable": true,
+   "info": "Mostly from Vice City rooftops.",
+   "total": 25
+  },
+  {
+   "id": "stick-ups",
+   "slug": "stick-ups",
+   "title": "Stick-ups",
+   "groupId": "robberies",
+   "icon": "robbery",
+   "color": "#f59e0b",
+   "order": 36,
+   "visible": false,
+   "trackable": true,
+   "info": "Rob the till at local stores.",
+   "total": 91,
+   "needed": 50
+  },
+  {
+   "id": "smash-n-grab",
+   "slug": "smash-n-grab",
+   "title": "Smash 'n' Grab",
+   "groupId": "robberies",
+   "icon": "treasure",
+   "color": "#e879f9",
+   "order": 37,
+   "visible": false,
+   "trackable": true,
+   "info": "Jewelry stores and pawn shops.",
+   "total": 35,
+   "needed": 34
+  },
+  {
+   "id": "payday-loans",
+   "slug": "payday-loans",
+   "title": "Payday Loans",
+   "groupId": "robberies",
+   "icon": "money",
+   "color": "#a3e635",
+   "order": 38,
+   "visible": false,
+   "trackable": true,
+   "total": 7,
+   "needed": 7
+  },
+  {
+   "id": "banks",
+   "slug": "banks",
+   "title": "Banks",
+   "groupId": "robberies",
+   "icon": "bank",
+   "color": "#39ff88",
+   "order": 39,
+   "visible": false,
+   "trackable": true,
+   "info": "14 small branches and 8 with vaults; vaults open late in Chapter 4.",
+   "total": 22,
+   "needed": 22
   },
   {
    "id": "strangers-freaks",
@@ -367,10 +559,11 @@
    "groupId": "characters",
    "icon": "star",
    "color": "#ff2d95",
-   "order": 28,
+   "order": 40,
    "visible": false,
    "trackable": false,
-   "info": "Side-mission contacts. Chapter and character locks are in each description."
+   "info": "Side-mission contacts. Chapter and character locks are in each description.",
+   "total": 24
   },
   {
    "id": "gang-kingfishers",
@@ -379,9 +572,10 @@
    "groupId": "gangs",
    "icon": "gang",
    "color": "#38bdf8",
-   "order": 29,
+   "order": 41,
    "visible": false,
-   "trackable": false
+   "trackable": true,
+   "info": "Raid hideouts: 39 gang operations across all groups, all needed for 100%."
   },
   {
    "id": "gang-kolt",
@@ -390,9 +584,9 @@
    "groupId": "gangs",
    "icon": "gang",
    "color": "#f59e0b",
-   "order": 30,
+   "order": 42,
    "visible": false,
-   "trackable": false
+   "trackable": true
   },
   {
    "id": "gang-m7",
@@ -401,9 +595,9 @@
    "groupId": "gangs",
    "icon": "gang",
    "color": "#ff4d4d",
-   "order": 31,
+   "order": 43,
    "visible": false,
-   "trackable": false
+   "trackable": true
   },
   {
    "id": "gang-la-polilla-negra",
@@ -412,9 +606,9 @@
    "groupId": "gangs",
    "icon": "gang",
    "color": "#a855f7",
-   "order": 32,
+   "order": 44,
    "visible": false,
-   "trackable": false
+   "trackable": true
   },
   {
    "id": "gang-final-chapter",
@@ -423,9 +617,9 @@
    "groupId": "gangs",
    "icon": "gang",
    "color": "#94a3b8",
-   "order": 33,
+   "order": 45,
    "visible": false,
-   "trackable": false
+   "trackable": true
   },
   {
    "id": "gang-san4san",
@@ -434,9 +628,9 @@
    "groupId": "gangs",
    "icon": "gang",
    "color": "#39ff88",
-   "order": 34,
+   "order": 46,
    "visible": false,
-   "trackable": false
+   "trackable": true
   },
   {
    "id": "gang-ptt-youngins",
@@ -445,9 +639,9 @@
    "groupId": "gangs",
    "icon": "gang",
    "color": "#ff2d95",
-   "order": 35,
+   "order": 47,
    "visible": false,
-   "trackable": false
+   "trackable": true
   },
   {
    "id": "gang-guardia",
@@ -456,9 +650,46 @@
    "groupId": "gangs",
    "icon": "gang",
    "color": "#ffe14d",
-   "order": 36,
+   "order": 48,
    "visible": false,
-   "trackable": false
+   "trackable": true
+  },
+  {
+   "id": "collectible-cards",
+   "slug": "collectible-cards",
+   "title": "Collectible Cards",
+   "groupId": "collectibles",
+   "icon": "cards",
+   "color": "#ff2d95",
+   "order": 49,
+   "visible": false,
+   "trackable": true,
+   "info": "About 480 cards in 18 sets (guides count 480–484). 100% needs 15 complete sets; sold cards still count.",
+   "total": 480
+  },
+  {
+   "id": "kentons-treasures",
+   "slug": "kentons-treasures",
+   "title": "Kenton's Treasures",
+   "groupId": "collectibles",
+   "icon": "treasure",
+   "color": "#ffe14d",
+   "order": 50,
+   "visible": false,
+   "trackable": true,
+   "info": "Sunken Spanish wrecks off Key Lento. Guides count 7 or 8 sets."
+  },
+  {
+   "id": "underwater-discoveries",
+   "slug": "underwater-discoveries",
+   "title": "Underwater Discoveries",
+   "groupId": "collectibles",
+   "icon": "anchor",
+   "color": "#38bdf8",
+   "order": 51,
+   "visible": false,
+   "trackable": true,
+   "total": 33
   },
   {
    "id": "burg-facilities",
@@ -467,10 +698,35 @@
    "groupId": "collectibles",
    "icon": "collectible",
    "color": "#39ff88",
-   "order": 37,
+   "order": 52,
    "visible": false,
    "trackable": true,
-   "info": "Underwater facilities marked by a yellow buoy; each holds meteorite chunks."
+   "info": "Underwater facilities marked by a yellow buoy; each holds meteorite chunks.",
+   "total": 5
+  },
+  {
+   "id": "magazines",
+   "slug": "magazines",
+   "title": "Magazines & Books",
+   "groupId": "collectibles",
+   "icon": "book",
+   "color": "#c084fc",
+   "order": 53,
+   "visible": false,
+   "trackable": true,
+   "info": "Guides count 27 to 34. Some unlock tattoos."
+  },
+  {
+   "id": "waink-scans",
+   "slug": "waink-scans",
+   "title": "WAiNK Scans",
+   "groupId": "collectibles",
+   "icon": "scan",
+   "color": "#00e5ff",
+   "order": 54,
+   "visible": false,
+   "trackable": true,
+   "info": "Curiosities, landmarks, sculptures and street art scanned with the phone. The trophy needs 100."
   },
   {
    "id": "easter-eggs",
@@ -479,7 +735,7 @@
    "groupId": "secrets",
    "icon": "sparkle",
    "color": "#c084fc",
-   "order": 38,
+   "order": 55,
    "visible": false,
    "trackable": true
   },
@@ -490,7 +746,7 @@
    "groupId": "secrets",
    "icon": "danger",
    "color": "#ff4d4d",
-   "order": 39,
+   "order": 56,
    "visible": false,
    "trackable": true
   }

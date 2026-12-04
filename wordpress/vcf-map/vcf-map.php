@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       VCF Map Tools
  * Description:       Add-on for the interactive map on vicecityfiles.com. Imports map data into the existing Map Locations / Map Categories (ACF), adds "approximate position" and editor notes, and refreshes the Next.js map cache on save.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Vice City Files
@@ -150,6 +150,107 @@ add_action(
 );
 
 /* ------------------------------------------------------------------------------------------------
+ * Category counts: how many the game has, and how many 100% completion asks for
+ * --------------------------------------------------------------------------------------------- */
+
+/** Term meta this plugin owns on map categories: key => label. */
+function vcf_map_category_counts() {
+	return array(
+		'vcf_total'  => 'In-game total (how many the game has, not the number of pins)',
+		'vcf_needed' => 'Needed for 100% completion (leave empty if all or unknown)',
+	);
+}
+
+add_action(
+	'init',
+	function () {
+		foreach ( array_keys( vcf_map_category_counts() ) as $key ) {
+			register_term_meta(
+				'map_category',
+				$key,
+				array(
+					'type'          => 'integer',
+					'single'        => true,
+					'show_in_rest'  => true,
+					'auth_callback' => function () {
+						return current_user_can( 'manage_categories' );
+					},
+				)
+			);
+		}
+	},
+	20
+);
+
+add_action(
+	'map_category_edit_form_fields',
+	function ( $term ) {
+		wp_nonce_field( 'vcf_map_counts', 'vcf_map_counts_nonce' );
+		foreach ( vcf_map_category_counts() as $key => $label ) {
+			$v = get_term_meta( $term->term_id, $key, true );
+			printf(
+				'<tr class="form-field"><th scope="row"><label for="%1$s">%2$s</label></th><td><input type="number" min="0" id="%1$s" name="%1$s" value="%3$s" /></td></tr>',
+				esc_attr( $key ),
+				esc_html( $label ),
+				'' === $v ? '' : esc_attr( (string) (int) $v )
+			);
+		}
+	}
+);
+
+add_action(
+	'edited_map_category',
+	function ( $term_id ) {
+		if ( ! isset( $_POST['vcf_map_counts_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['vcf_map_counts_nonce'] ), 'vcf_map_counts' ) || ! current_user_can( 'manage_categories' ) ) {
+			return;
+		}
+		foreach ( array_keys( vcf_map_category_counts() ) as $key ) {
+			$v = isset( $_POST[ $key ] ) ? trim( sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) ) : '';
+			if ( '' === $v ) {
+				delete_term_meta( $term_id, $key );
+			} else {
+				update_term_meta( $term_id, $key, max( 0, (int) $v ) );
+			}
+		}
+	},
+	10
+);
+
+add_action(
+	'graphql_register_types',
+	function () {
+		register_graphql_object_type(
+			'MapCategoryCounts',
+			array(
+				'description' => 'In-game totals added by VCF Map Tools.',
+				'fields'      => array(
+					'total'  => array( 'type' => 'Int' ),
+					'needed' => array( 'type' => 'Int' ),
+				),
+			)
+		);
+		register_graphql_field(
+			'MapCategory',
+			'mapCounts',
+			array(
+				'type'    => 'MapCategoryCounts',
+				'resolve' => function ( $term ) {
+					$id  = $term->databaseId;
+					$get = function ( $key ) use ( $id ) {
+						$v = get_term_meta( $id, $key, true );
+						return '' === $v ? null : (int) $v;
+					};
+					return array(
+						'total'  => $get( 'vcf_total' ),
+						'needed' => $get( 'vcf_needed' ),
+					);
+				},
+			)
+		);
+	}
+);
+
+/* ------------------------------------------------------------------------------------------------
  * Refresh the Next.js map cache
  * --------------------------------------------------------------------------------------------- */
 
@@ -279,6 +380,11 @@ function vcf_map_import( array $data, $update = false ) {
 		vcf_map_set_acf( $cat_fields, 'visible', ! empty( $c['visible'] ), $t );
 		vcf_map_set_acf( $cat_fields, 'trackable', ! empty( $c['trackable'] ), $t );
 		vcf_map_set_acf( $cat_fields, 'info', sanitize_text_field( $c['info'] ?? '' ), $t );
+		foreach ( array( 'total' => 'vcf_total', 'needed' => 'vcf_needed' ) as $field => $key ) {
+			if ( isset( $c[ $field ] ) && is_numeric( $c[ $field ] ) ) {
+				update_term_meta( $id, $key, max( 0, (int) $c[ $field ] ) );
+			}
+		}
 		$cat_ids[ $c['id'] ] = $id;
 		$report['categories']++;
 	}

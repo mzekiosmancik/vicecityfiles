@@ -367,10 +367,17 @@ export const GET_MAP_CATEGORIES = /* GraphQL */ `
           trackable
           info
         }
+        mapCounts {
+          total
+          needed
+        }
       }
     }
   }
 `;
+
+/** Same as GET_MAP_CATEGORIES for a WordPress without VCF Map Tools 1.1 (no `mapCounts`). */
+export const GET_MAP_CATEGORIES_NO_COUNTS = GET_MAP_CATEGORIES.replace(/\n\s*mapCounts \{[^}]*\}/, "");
 
 export const GET_MAP_LOCATIONS = /* GraphQL */ `
   query GetMapLocations($first: Int!, $after: String) {

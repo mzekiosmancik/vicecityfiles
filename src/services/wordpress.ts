@@ -7,6 +7,7 @@ import {
   GET_GALERY_ITEMS,
   GET_MAP_IMAGE,
   GET_MAP_CATEGORIES,
+  GET_MAP_CATEGORIES_NO_COUNTS,
   GET_MAP_LOCATIONS,
   GET_MAP_LOCATIONS_NO_EXTRAS,
   wikiEntriesQuery,
@@ -363,6 +364,7 @@ interface WpMapCategoryNode {
     trackable?: boolean | null;
     info?: string | null;
   } | null;
+  mapCounts?: { total?: number | null; needed?: number | null } | null;
 }
 
 interface WpMapLocationNode {
@@ -397,7 +399,11 @@ const MAP_MAX_PAGES = 50;
  */
 export async function getMapData(): Promise<MapDataset> {
   const tags = ["wordpress", "map"];
-  const catData = await fetchGraphQL<{ mapCategories: { nodes: WpMapCategoryNode[] } }>(GET_MAP_CATEGORIES, {}, { tags });
+  type Cats = { mapCategories: { nodes: WpMapCategoryNode[] } };
+  // Without VCF Map Tools 1.1 `mapCounts` doesn't exist, so fall back to the plain query.
+  const catData =
+    (await fetchGraphQL<Cats>(GET_MAP_CATEGORIES, {}, { tags })) ??
+    (await fetchGraphQL<Cats>(GET_MAP_CATEGORIES_NO_COUNTS, {}, { tags }));
   const terms = catData?.mapCategories?.nodes ?? [];
   if (!terms.length) return LEONIDA_MAP;
 
@@ -445,6 +451,8 @@ export async function getMapData(): Promise<MapDataset> {
       visible: t.mapcategoryfields?.visible ?? true,
       trackable: t.mapcategoryfields?.trackable ?? false,
       ...(t.mapcategoryfields?.info ? { info: t.mapcategoryfields.info } : {}),
+      ...(t.mapCounts?.total ? { total: t.mapCounts.total } : {}),
+      ...(t.mapCounts?.needed ? { needed: t.mapCounts.needed } : {}),
     }));
   const categoryIds = new Set(categories.map((c) => c.id));
 

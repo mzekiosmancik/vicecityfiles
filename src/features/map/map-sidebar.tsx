@@ -109,12 +109,15 @@ export function MapSidebar({
           .sort((a, b) => a.order - b.order)
           .map((g) => ({
             group: g,
-            categories: data.categories.filter((c) => c.groupId === g.id).sort((a, b) => a.order - b.order),
+            // Categories without pins yet (stunt jumps, cards…) stay in WordPress but off the public map.
+            categories: data.categories
+              .filter((c) => c.groupId === g.id && (stats.total.get(c.id) ?? 0) > 0)
+              .sort((a, b) => a.order - b.order),
           }))
           .filter((g) => g.categories.length),
       }))
       .filter((s) => s.groups.length);
-  }, [data.groups, data.categories]);
+  }, [data.groups, data.categories, stats]);
 
   const pct = trackable.total ? Math.round((trackable.found / trackable.total) * 100) : 0;
 
@@ -302,7 +305,7 @@ export function MapSidebar({
                                     type="button"
                                     onClick={() => onToggleCategory(cat.id)}
                                     aria-pressed={on}
-                                    title={cat.info}
+                                    title={categoryHint(cat)}
                                     className={cn(
                                       "flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-all hover:bg-white/5",
                                       !on && "opacity-40 grayscale",
@@ -399,4 +402,12 @@ function SyncStatus({
       </p>
     </div>
   );
+}
+
+/** Hover text: the category's note plus how many the game has and how many 100% needs. */
+function categoryHint(cat: MapCategory): string | undefined {
+  const counts = cat.total
+    ? `In game: ${cat.total}${cat.needed && cat.needed !== cat.total ? ` (100% needs ${cat.needed})` : ""}`
+    : undefined;
+  return [cat.info, counts].filter(Boolean).join("\n") || undefined;
 }

@@ -180,13 +180,21 @@ export const GROUPS = [
   { id: "services", title: "Services", section: "locations", order: 3 },
   { id: "properties", title: "Homes & Vehicles", section: "locations", order: 4 },
   { id: "activities", title: "Activities", section: "activities", order: 5 },
-  { id: "characters", title: "Side Characters", section: "activities", order: 6 },
-  { id: "gangs", title: "Gangs", section: "activities", order: 7 },
-  { id: "collectibles", title: "Collectibles", section: "collectibles", order: 8 },
-  { id: "secrets", title: "Secrets & Easter Eggs", section: "collectibles", order: 9 },
+  { id: "stunts", title: "Stunts", section: "activities", order: 6 },
+  { id: "robberies", title: "Robberies", section: "activities", order: 7 },
+  { id: "characters", title: "Side Characters", section: "activities", order: 8 },
+  { id: "gangs", title: "Gangs", section: "activities", order: 9 },
+  { id: "collectibles", title: "Collectibles", section: "collectibles", order: 10 },
+  { id: "secrets", title: "Secrets & Easter Eggs", section: "collectibles", order: 11 },
 ];
 
-// [id, title, group, icon, color, visibleByDefault, trackable, info]
+/*
+ * [id, title, group, icon, color, visibleByDefault, trackable, info, counts]
+ *   counts: { total, needed } = how many the game has and how many 100% completion asks for,
+ *   from the post-launch guides in docs/leonida-locations-research.md (check against the in-game
+ *   Progress menu). Not the number of pins: a category can have a total long before its pins are placed.
+ *   Categories with no pins yet are imported into WordPress but hidden on the public map.
+ */
 export const CATEGORIES = [
   ["towns", "Towns", "places", "building", "#00e5ff", true, false],
   ["vice-city-districts", "Vice City Districts", "places", "building", "#ff2d95", true, false],
@@ -199,39 +207,58 @@ export const CATEGORIES = [
   ["parks-nature", "Parks & Nature", "sights", "mountain", "#39ff88", false, false],
   ["industrial", "Industry & Farms", "sights", "wrench", "#94a3b8", false, false],
 
-  ["pay-n-spray", "Pay 'n' Spray", "services", "car", "#ff2d95", false, false, "Repair, respray, and register a stolen car so it's yours to keep."],
-  ["banks", "Banks", "services", "bank", "#39ff88", false, false, "22 robbable banks: 14 small branches and 8 with vaults."],
-  ["gun-stores", "Gun Stores", "services", "weapon", "#ff4d4d", false, false],
-  ["mod-shops", "Mod Shops", "services", "wrench", "#ffe14d", false, false],
-  ["payday-loans", "Payday Loans", "services", "money", "#a3e635", false, false],
-  ["fences", "Fences", "services", "money", "#f59e0b", false, false, "Where to sell stolen goods. Each fence opens in a later chapter."],
+  ["pay-n-spray", "Pay 'n' Spray", "services", "car", "#ff2d95", false, false, "Repair, respray, and register a stolen car so it's yours to keep.", { total: 19 }],
+  ["gun-stores", "Gun Stores", "services", "weapon", "#ff4d4d", false, false, "Four tiers: standard, expanded, hunting and limited stock.", { total: 24 }],
+  ["mod-shops", "Mod Shops", "services", "wrench", "#ffe14d", false, false, "Each shop specialises in one kind of vehicle. Two are Ultimate Edition only.", { total: 14 }],
+  ["clothing-stores", "Clothing Stores", "services", "clothing", "#f472b6", false, false, "From thrift and streetwear to formal and swimwear.", { total: 67 }],
+  ["salons", "Barbers & Salons", "services", "salon", "#22d3ee", false, false, "Barber, unisex and beauty salons.", { total: 18 }],
+  ["tattoo-parlors", "Tattoo Parlors", "services", "tattoo", "#e879f9", false, false, "Each parlor has its own style.", { total: 11 }],
+  ["fences", "Fences", "services", "money", "#f59e0b", false, false, "Where to sell stolen goods. Each fence opens in a later chapter.", { total: 4 }],
   ["nightlife", "Clubs & Bars", "services", "club", "#c084fc", false, false],
   ["story-businesses", "Story Businesses", "services", "store", "#ff7849", false, false],
 
-  ["safehouses", "Safehouses", "properties", "house", "#00e5ff", true, false, "Unlocked by the story; homes can't be bought."],
-  ["garages", "Garages", "properties", "garage", "#38bdf8", false, false, "Bought in the phone's real-estate app, or earned through missions."],
+  ["safehouses", "Safehouses", "properties", "house", "#00e5ff", true, false, "Unlocked by the story; homes can't be bought.", { total: 5 }],
+  ["garages", "Garages", "properties", "garage", "#38bdf8", false, false, "Bought in the phone's real-estate app, or earned through missions.", { total: 18 }],
   ["unique-vehicles", "Unique Vehicles", "properties", "car", "#ffe14d", false, false],
   ["impounds", "Impounds", "properties", "lock", "#94a3b8", false, false],
 
-  ["races", "Races", "activities", "race", "#00e5ff", true, false],
-  ["golf", "Golf & Mini Golf", "activities", "flag", "#39ff88", false, false],
-  ["shooting-ranges", "Shooting Ranges", "activities", "target", "#ff4d4d", false, false],
+  ["races", "Races", "activities", "race", "#00e5ff", true, true, "Seven venues, from Gellhorn International Raceway to the Hit 'N Run street races.", { total: 40, needed: 30 }],
+  ["drone-trials", "Drone Time Trials", "activities", "drone", "#a3e635", false, true, "14 launch spots with three trials each.", { total: 42, needed: 42 }],
+  ["basketball-hoops", "Basketball Hoops", "activities", "hoop", "#ff7849", false, true, undefined, { total: 100, needed: 90 }],
+  ["pool-tables", "Pool Opponents", "activities", "arcade", "#38bdf8", false, true, undefined, { total: 7, needed: 5 }],
+  ["golf", "Golf & Mini Golf", "activities", "flag", "#39ff88", false, false, "Two full courses and three mini-golf courses.", { total: 5 }],
+  ["shooting-ranges", "Shooting Ranges", "activities", "target", "#ff4d4d", false, false, undefined, { total: 2 }],
   ["hunting", "Hunting", "activities", "target", "#f59e0b", false, false, "Jason only, through Bret Vogel from Chapter 2."],
-  ["meditation", "Meditation Spots", "activities", "sparkle", "#c084fc", false, true],
+  ["meditation", "Meditation Spots", "activities", "sparkle", "#c084fc", false, true, "18 sessions at 10 spots; 100% needs 15 sessions.", { total: 18, needed: 15 }],
   ["water-activities", "Fishing & Diving", "activities", "boat", "#38bdf8", false, false],
 
-  ["strangers-freaks", "Strangers & Freaks", "characters", "star", "#ff2d95", false, false, "Side-mission contacts. Chapter and character locks are in each description."],
+  ["stunt-jumps", "Stunt Jumps", "stunts", "jump", "#ffe14d", false, true, "Stunts of all four kinds count toward 300 of 397 for 100%.", { total: 130 }],
+  ["under-the-bridge", "Under the Bridge", "stunts", "plane", "#38bdf8", false, true, "Fly a plane under the bridge.", { total: 202 }],
+  ["knife-flights", "Knife Flights", "stunts", "plane", "#ff4d4d", false, true, "Fly sideways through a narrow gap.", { total: 40 }],
+  ["base-jumps", "BASE Jumps", "stunts", "parachute", "#a855f7", false, true, "Mostly from Vice City rooftops.", { total: 25 }],
 
-  ["gang-kingfishers", "Kingfishers", "gangs", "gang", "#38bdf8", false, false],
-  ["gang-kolt", "Kolt & Associates", "gangs", "gang", "#f59e0b", false, false],
-  ["gang-m7", "M7", "gangs", "gang", "#ff4d4d", false, false],
-  ["gang-la-polilla-negra", "La Polilla Negra", "gangs", "gang", "#a855f7", false, false],
-  ["gang-final-chapter", "Final Chapter MC", "gangs", "gang", "#94a3b8", false, false],
-  ["gang-san4san", "San4San", "gangs", "gang", "#39ff88", false, false],
-  ["gang-ptt-youngins", "PTT Youngin$", "gangs", "gang", "#ff2d95", false, false],
-  ["gang-guardia", "Guardia Brothers", "gangs", "gang", "#ffe14d", false, false],
+  ["stick-ups", "Stick-ups", "robberies", "robbery", "#f59e0b", false, true, "Rob the till at local stores.", { total: 91, needed: 50 }],
+  ["smash-n-grab", "Smash 'n' Grab", "robberies", "treasure", "#e879f9", false, true, "Jewelry stores and pawn shops.", { total: 35, needed: 34 }],
+  ["payday-loans", "Payday Loans", "robberies", "money", "#a3e635", false, true, undefined, { total: 7, needed: 7 }],
+  ["banks", "Banks", "robberies", "bank", "#39ff88", false, true, "14 small branches and 8 with vaults; vaults open late in Chapter 4.", { total: 22, needed: 22 }],
 
-  ["burg-facilities", "BURG Research Facilities", "collectibles", "collectible", "#39ff88", false, true, "Underwater facilities marked by a yellow buoy; each holds meteorite chunks."],
+  ["strangers-freaks", "Strangers & Freaks", "characters", "star", "#ff2d95", false, false, "Side-mission contacts. Chapter and character locks are in each description.", { total: 24 }],
+
+  ["gang-kingfishers", "Kingfishers", "gangs", "gang", "#38bdf8", false, true, "Raid hideouts: 39 gang operations across all groups, all needed for 100%."],
+  ["gang-kolt", "Kolt & Associates", "gangs", "gang", "#f59e0b", false, true],
+  ["gang-m7", "M7", "gangs", "gang", "#ff4d4d", false, true],
+  ["gang-la-polilla-negra", "La Polilla Negra", "gangs", "gang", "#a855f7", false, true],
+  ["gang-final-chapter", "Final Chapter MC", "gangs", "gang", "#94a3b8", false, true],
+  ["gang-san4san", "San4San", "gangs", "gang", "#39ff88", false, true],
+  ["gang-ptt-youngins", "PTT Youngin$", "gangs", "gang", "#ff2d95", false, true],
+  ["gang-guardia", "Guardia Brothers", "gangs", "gang", "#ffe14d", false, true],
+
+  ["collectible-cards", "Collectible Cards", "collectibles", "cards", "#ff2d95", false, true, "About 480 cards in 18 sets (guides count 480–484). 100% needs 15 complete sets; sold cards still count.", { total: 480 }],
+  ["kentons-treasures", "Kenton's Treasures", "collectibles", "treasure", "#ffe14d", false, true, "Sunken Spanish wrecks off Key Lento. Guides count 7 or 8 sets."],
+  ["underwater-discoveries", "Underwater Discoveries", "collectibles", "anchor", "#38bdf8", false, true, undefined, { total: 33 }],
+  ["burg-facilities", "BURG Research Facilities", "collectibles", "collectible", "#39ff88", false, true, "Underwater facilities marked by a yellow buoy; each holds meteorite chunks.", { total: 5 }],
+  ["magazines", "Magazines & Books", "collectibles", "book", "#c084fc", false, true, "Guides count 27 to 34. Some unlock tattoos."],
+  ["waink-scans", "WAiNK Scans", "collectibles", "scan", "#00e5ff", false, true, "Curiosities, landmarks, sculptures and street art scanned with the phone. The trophy needs 100."],
   ["easter-eggs", "Easter Eggs", "secrets", "sparkle", "#c084fc", false, true],
   ["mysteries", "Mysteries", "secrets", "danger", "#ff4d4d", false, true],
 ];
