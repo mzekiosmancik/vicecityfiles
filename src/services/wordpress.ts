@@ -10,6 +10,7 @@ import {
   GET_MAP_CATEGORIES_NO_COUNTS,
   GET_MAP_LOCATIONS,
   GET_MAP_LOCATIONS_NO_EXTRAS,
+  GET_MAP_LOCATIONS_NO_WIKI,
   wikiEntriesQuery,
   wikiEntryBySlugQuery,
 } from "@/graphql/queries";
@@ -384,13 +385,18 @@ interface WpMapLocationNode {
     photo?: { node: { sourceUrl: string; altText: string } } | null;
     region?: { nodes: { slug: string; title?: string | null }[] } | null;
   } | null;
-  mapExtras?: { approximate?: boolean | null; regionSlug?: string | null; regionTitle?: string | null } | null;
+  mapExtras?: {
+    approximate?: boolean | null;
+    regionSlug?: string | null;
+    regionTitle?: string | null;
+    wiki?: string | null;
+  } | null;
 }
 
 const MAP_SECTIONS: MapSection[] = ["locations", "collectibles", "activities"];
 const MAP_STATUSES: MapStatus[] = ["confirmed", "likely", "rumor"];
 const MAP_PAGE = 100; // WPGraphQL's default maximum per page
-const MAP_MAX_PAGES = 50;
+const MAP_MAX_PAGES = 100; // up to 10,000 pins
 
 /**
  * Interactive-map data from WordPress (ACF map fields plus the VCF Map Tools plugin). Location and category ids are their slugs,
@@ -399,24 +405,40 @@ const MAP_MAX_PAGES = 50;
  */
 export async function getMapData(): Promise<MapDataset> {
   const tags = ["wordpress", "map"];
-  type Cats = { mapCategories: { nodes: WpMapCategoryNode[] } };
+  type Cats = {
+    mapCategories: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: WpMapCategoryNode[] };
+  };
   // Without VCF Map Tools 1.1 `mapCounts` doesn't exist, so fall back to the plain query.
-  const catData =
-    (await fetchGraphQL<Cats>(GET_MAP_CATEGORIES, {}, { tags })) ??
-    (await fetchGraphQL<Cats>(GET_MAP_CATEGORIES_NO_COUNTS, {}, { tags }));
-  const terms = catData?.mapCategories?.nodes ?? [];
+  let catQuery = GET_MAP_CATEGORIES;
+  const terms: WpMapCategoryNode[] = [];
+  let catAfter: string | null = null;
+  for (let page = 0; page < 10; page++) {
+    let data: Cats | null = await fetchGraphQL<Cats>(catQuery, { after: catAfter }, { tags });
+    if (!data && page === 0 && catQuery === GET_MAP_CATEGORIES) {
+      catQuery = GET_MAP_CATEGORIES_NO_COUNTS;
+      data = await fetchGraphQL<Cats>(catQuery, { after: catAfter }, { tags });
+    }
+    if (!data?.mapCategories) break;
+    terms.push(...data.mapCategories.nodes);
+    if (!data.mapCategories.pageInfo?.hasNextPage) break;
+    catAfter = data.mapCategories.pageInfo.endCursor;
+  }
   if (!terms.length) return LEONIDA_MAP;
 
   type Page = { mapLocations: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: WpMapLocationNode[] } };
-  // Without the VCF Map Tools plugin `mapExtras` doesn't exist, so fall back to the plain query.
+  // Older VCF Map Tools has no `mapExtras.wiki`, and without the plugin there's no `mapExtras`:
+  // step down through the queries until one works.
   let query = GET_MAP_LOCATIONS;
   const nodes: WpMapLocationNode[] = [];
   let after: string | null = null;
   for (let page = 0; page < MAP_MAX_PAGES; page++) {
     let data: Page | null = await fetchGraphQL<Page>(query, { first: MAP_PAGE, after }, { tags });
-    if (!data && page === 0 && query === GET_MAP_LOCATIONS) {
-      query = GET_MAP_LOCATIONS_NO_EXTRAS;
-      data = await fetchGraphQL<Page>(query, { first: MAP_PAGE, after }, { tags });
+    if (!data && page === 0) {
+      for (const fallback of [GET_MAP_LOCATIONS_NO_WIKI, GET_MAP_LOCATIONS_NO_EXTRAS]) {
+        query = fallback;
+        data = await fetchGraphQL<Page>(query, { first: MAP_PAGE, after }, { tags });
+        if (data) break;
+      }
     }
     if (!data?.mapLocations) break;
     nodes.push(...data.mapLocations.nodes);
@@ -487,6 +509,7 @@ export async function getMapData(): Promise<MapDataset> {
       ...(region ? { region } : {}),
       ...(f.spoiler ? { spoiler: true } : {}),
       ...(extras.approximate ? { approximate: true } : {}),
+      ...(extras.wiki ? { wiki: extras.wiki } : {}),
       ...(f.sourceCredit ? { credit: f.sourceCredit } : {}),
       ...(f.videoUrl ? { videoUrl: f.videoUrl } : {}),
     });

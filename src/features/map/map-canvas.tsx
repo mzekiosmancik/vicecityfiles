@@ -110,9 +110,11 @@ export default function MapCanvas({
     // and MapLibre won't zoom out past what maxBounds can fill.
     const padX = (b.east - b.west) * 1.2;
     const padY = (b.north - b.south) * 0.6;
-    const long = Math.max(art.width, art.height);
     // Zoom where one art pixel is two screen pixels: past that the image just gets blurry.
-    const maxZoom = Math.log2((long * 360) / 512) + 1;
+    // Real XYZ tiles (art.bounds) are full resolution at their own top zoom.
+    const maxZoom = art.bounds && art.tiles
+      ? art.tiles.maxZoom + 1
+      : Math.log2((Math.max(art.width, art.height) * 360) / 512) + 1;
 
     let map: MapLibreMap;
     try {

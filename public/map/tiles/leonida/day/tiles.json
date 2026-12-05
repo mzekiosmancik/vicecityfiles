@@ -1,0 +1,169 @@
+{
+  "map": {
+    "id": 1100,
+    "title": "Leonida",
+    "slug": "leonida"
+  },
+  "tile_set": {
+    "name": "Day",
+    "pattern": "grand-theft-auto-6/leonida/day-v2/{z}/{y}/{x}.jpg",
+    "extension": "jpg",
+    "min_zoom": 8,
+    "max_zoom": 17
+  },
+  "zooms": {
+    "8": {
+      "bounds": {
+        "x": {
+          "max": 127,
+          "min": 127
+        },
+        "y": {
+          "max": 127,
+          "min": 127
+        }
+      },
+      "width_px": 256,
+      "height_px": 256,
+      "download": {
+        "ok": 1
+      }
+    },
+    "9": {
+      "bounds": {
+        "x": {
+          "max": 255,
+          "min": 254
+        },
+        "y": {
+          "max": 255,
+          "min": 254
+        }
+      },
+      "width_px": 512,
+      "height_px": 512,
+      "download": {
+        "ok": 4
+      }
+    },
+    "10": {
+      "bounds": {
+        "x": {
+          "max": 511,
+          "min": 508
+        },
+        "y": {
+          "max": 511,
+          "min": 508
+        }
+      },
+      "width_px": 1024,
+      "height_px": 1024,
+      "download": {
+        "ok": 16
+      }
+    },
+    "11": {
+      "bounds": {
+        "x": {
+          "max": 1023,
+          "min": 1016
+        },
+        "y": {
+          "max": 1023,
+          "min": 1016
+        }
+      },
+      "width_px": 2048,
+      "height_px": 2048,
+      "download": {
+        "ok": 64
+      }
+    },
+    "12": {
+      "bounds": {
+        "x": {
+          "max": 2047,
+          "min": 2032
+        },
+        "y": {
+          "max": 2047,
+          "min": 2032
+        }
+      },
+      "width_px": 4096,
+      "height_px": 4096,
+      "download": {
+        "ok": 256
+      }
+    },
+    "13": {
+      "bounds": {
+        "x": {
+          "max": 4095,
+          "min": 4064
+        },
+        "y": {
+          "max": 4095,
+          "min": 4064
+        }
+      },
+      "width_px": 8192,
+      "height_px": 8192,
+      "download": {
+        "ok": 1024
+      }
+    },
+    "14": {
+      "bounds": {
+        "x": {
+          "max": 8191,
+          "min": 8128
+        },
+        "y": {
+          "max": 8191,
+          "min": 8128
+        }
+      },
+      "width_px": 16384,
+      "height_px": 16384,
+      "download": {
+        "skip": 4096
+      }
+    },
+    "15": {
+      "bounds": {
+        "x": {
+          "max": 16383,
+          "min": 16256
+        },
+        "y": {
+          "max": 16383,
+          "min": 16256
+        }
+      },
+      "width_px": 32768,
+      "height_px": 32768,
+      "download": {
+        "skip": 16384
+      }
+    },
+    "16": {
+      "bounds": {
+        "x": {
+          "max": 32767,
+          "min": 32512
+        },
+        "y": {
+          "max": 32767,
+          "min": 32512
+        }
+      },
+      "width_px": 65536,
+      "height_px": 65536,
+      "download": {
+        "ok": 65536
+      }
+    }
+  }
+}

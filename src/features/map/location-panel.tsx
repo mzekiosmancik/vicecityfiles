@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check, CheckCircle2, Link2, MapPin, PlayCircle, X } from "lucide-react";
+import { BookOpen, Check, CheckCircle2, Link2, MapPin, PlayCircle, X } from "lucide-react";
 import { RUMOR_LEVELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { MapCategory, MapLocation } from "@/lib/map-data";
@@ -150,6 +150,14 @@ export function LocationPanel({ location, category, found, onToggleFound, onClos
             >
               <PlayCircle className="h-4 w-4" /> Video
             </a>
+          )}
+          {location.wiki && (
+            <Link
+              href={`/wiki/${location.wiki}`}
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-neon-blue"
+            >
+              <BookOpen className="h-4 w-4" /> Wiki file
+            </Link>
           )}
           {location.link && (
             <Link

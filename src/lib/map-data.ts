@@ -22,6 +22,12 @@ export interface MapArt {
    * Preferred over imageUrl: phones can't hold a single image this large as a GPU texture.
    */
   tiles?: { url: string; minZoom: number; maxZoom: number };
+  /**
+   * Geographic box of a standard Web Mercator tile pyramid (XYZ tiles at their real z/x/y).
+   * When set, the art is placed exactly there and x/y are pixels of the full art spanning it,
+   * with y following the Mercator projection. Without it the art sits in a 1° box around 0,0.
+   */
+  bounds?: { west: number; south: number; east: number; north: number };
   /** Colour drawn where there is no art (open sea and skipped tiles). */
   background?: string;
 }
@@ -68,6 +74,8 @@ export interface MapLocation {
   credit?: string;
   /** The pin sits on its town or district, not the exact spot yet. */
   approximate?: boolean;
+  /** Wiki entry this pin is for, as `category/slug`: the panel links to it and the wiki page lists the pin. */
+  wiki?: string;
   /** Link to the matching wiki entry or article. */
   link?: { href: string; label: string };
 }
@@ -90,24 +98,45 @@ export interface MapDataset {
 }
 
 /* ── Geometry ─────────────────────────────────────────
- * The art is placed in a small box around lat/lng 0, where Web Mercator is effectively flat,
+ * Art with `bounds` is a real XYZ tile pyramid and is placed where its tiles say it is.
+ * Other art is placed in a small box around lat/lng 0, where Web Mercator is effectively flat,
  * so standard web-map tooling works on a plain image. The longer side spans 1 degree.
  */
 
-export function artBounds(art: Pick<MapArt, "width" | "height">) {
+type ArtGeometry = Pick<MapArt, "width" | "height" | "bounds">;
+
+/** Web Mercator y for a latitude in degrees (radians-based, unscaled). */
+const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+const latFromMercY = (y: number) => (Math.atan(Math.sinh(y)) * 180) / Math.PI;
+
+export function artBounds(art: ArtGeometry) {
+  if (art.bounds) return { ...art.bounds };
   const long = Math.max(art.width, art.height);
   const halfW = art.width / long / 2;
   const halfH = art.height / long / 2;
   return { west: -halfW, east: halfW, north: halfH, south: -halfH };
 }
 
-export function toLngLat(art: Pick<MapArt, "width" | "height">, x: number, y: number): [number, number] {
+export function toLngLat(art: ArtGeometry, x: number, y: number): [number, number] {
   const b = artBounds(art);
+  if (art.bounds) {
+    const top = mercY(b.north);
+    const bottom = mercY(b.south);
+    return [b.west + (x / art.width) * (b.east - b.west), latFromMercY(top - (y / art.height) * (top - bottom))];
+  }
   return [b.west + (x / art.width) * (b.east - b.west), b.north - (y / art.height) * (b.north - b.south)];
 }
 
-export function fromLngLat(art: Pick<MapArt, "width" | "height">, lng: number, lat: number): { x: number; y: number } {
+export function fromLngLat(art: ArtGeometry, lng: number, lat: number): { x: number; y: number } {
   const b = artBounds(art);
+  if (art.bounds) {
+    const top = mercY(b.north);
+    const bottom = mercY(b.south);
+    return {
+      x: Math.round(((lng - b.west) / (b.east - b.west)) * art.width),
+      y: Math.round(((top - mercY(lat)) / (top - bottom)) * art.height),
+    };
+  }
   return {
     x: Math.round(((lng - b.west) / (b.east - b.west)) * art.width),
     y: Math.round(((b.north - lat) / (b.north - b.south)) * art.height),
@@ -128,3 +157,16 @@ export function defaultVisibleCategoryIds(categories: MapCategory[]): string[] {
 /* ── Progress (stored per browser) ───────────────────── */
 
 export const progressKey = (mapSlug: string) => `vcf-map:v1:${mapSlug}`;
+
+/**
+ * Map pins for a wiki entry: pins whose `wiki` field points at it, plus pins titled exactly like
+ * the entry (so "Grotti Cheetah" pins show on the Grotti Cheetah page without extra setup).
+ */
+export function pinsForWikiEntry(
+  locations: MapLocation[],
+  entry: { category: string; slug: string; title: string },
+): MapLocation[] {
+  const path = `${entry.category}/${entry.slug}`;
+  const title = entry.title.trim().toLowerCase();
+  return locations.filter((l) => l.wiki === path || (!l.wiki && l.title.trim().toLowerCase() === title));
+}

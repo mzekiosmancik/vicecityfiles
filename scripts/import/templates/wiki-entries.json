@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Example Coupe",
+    "slug": "example-coupe",
+    "summary": "One line about it, in our own words.",
+    "content": "<p>Longer text in our own words. HTML is allowed.</p>",
+    "stats": { "Class": "Sports", "Manufacturer": "Example Motors", "Seats": "2" },
+    "related": ["example-roadster", "example-van"],
+    "image": "example-coupe.jpg",
+    "image_alt": "Example Coupe parked outside a diner",
+    "image_credit": "Screenshot by Vice City Files",
+    "credit": "Our own playthrough"
+  }
+]

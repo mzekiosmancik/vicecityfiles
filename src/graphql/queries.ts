@@ -351,8 +351,12 @@ export const GET_MAP_IMAGE = /* GraphQL */ `
  * the categories shown on the map. `mapExtras` comes from the VCF Map Tools plugin.
  */
 export const GET_MAP_CATEGORIES = /* GraphQL */ `
-  query GetMapCategories {
-    mapCategories(first: 100, where: { hideEmpty: false }) {
+  query GetMapCategories($after: String) {
+    mapCategories(first: 100, after: $after, where: { hideEmpty: false }) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
       nodes {
         databaseId
         slug
@@ -428,6 +432,7 @@ export const GET_MAP_LOCATIONS = /* GraphQL */ `
           approximate
           regionSlug
           regionTitle
+          wiki
         }
       }
     }
@@ -435,4 +440,6 @@ export const GET_MAP_LOCATIONS = /* GraphQL */ `
 `;
 
 /** Same as GET_MAP_LOCATIONS for a WordPress without the VCF Map Tools plugin (no `mapExtras`). */
+/** For VCF Map Tools before 1.2, which has `mapExtras` but no `wiki`. */
+export const GET_MAP_LOCATIONS_NO_WIKI = GET_MAP_LOCATIONS.replace(/\n\s*wiki\n/, "\n");
 export const GET_MAP_LOCATIONS_NO_EXTRAS = GET_MAP_LOCATIONS.replace(/\n\s*mapExtras \{[^}]*\}/, "");

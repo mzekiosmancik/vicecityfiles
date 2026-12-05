@@ -11,7 +11,8 @@
  *   WP_IMPORT_USER=your-editor-username
  *   WP_IMPORT_APP_PASSWORD=xxxx xxxx xxxx xxxx xxxx xxxx   (Users → Profile → Application Passwords)
  *
- * No credentials? Upload the JSON at WordPress → Tools → Import Map Data instead.
+ * No credentials? Upload the JSON at WordPress → Tools → Import Map Data instead (fine for small
+ * files; a few thousand pins can run past the server's time limit there, so prefer this script).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -49,20 +50,32 @@ if (!base || !user || !pass) {
   process.exit(1);
 }
 
-const res = await fetch(`${base}/wp-json/vcf/v1/map/import${update ? "?update=1" : ""}`, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    Authorization: `Basic ${Buffer.from(`${user}:${pass.replace(/\s+/g, "")}`).toString("base64")}`,
-  },
-  body: JSON.stringify(data),
-});
-const body = await res.json().catch(() => ({}));
-if (!res.ok) {
-  console.error(`WordPress answered ${res.status}:`, body.message ?? body);
-  process.exit(1);
+// Send locations in batches so one request stays well inside PHP's time limit. Groups and categories
+// go with every batch (the importer needs them to file each pin; re-sending them is harmless).
+const BATCH = Number(process.env.WP_IMPORT_BATCH) || 150;
+const totals = { created: 0, updated: 0, skipped: 0 };
+const auth = `Basic ${Buffer.from(`${user}:${pass.replace(/\s+/g, "")}`).toString("base64")}`;
+for (let start = 0; start < data.locations.length; start += BATCH) {
+  const chunk = { ...data, locations: data.locations.slice(start, start + BATCH) };
+  const label = `${start + 1}–${start + chunk.locations.length} of ${data.locations.length}`;
+  let res;
+  for (let attempt = 1; ; attempt++) {
+    res = await fetch(`${base}/wp-json/vcf/v1/map/import${update ? "?update=1" : ""}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: auth },
+      body: JSON.stringify(chunk),
+    }).catch((e) => ({ ok: false, status: 0, json: async () => ({ message: String(e) }) }));
+    if (res.ok || attempt === 3 || (res.status >= 400 && res.status < 500)) break;
+    console.warn(`  ${label}: WordPress answered ${res.status}, retrying…`);
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error(`${label}: WordPress answered ${res.status}:`, body.message ?? body);
+    console.error("Already sent batches are saved; run the same command again to continue (existing pins are skipped).");
+    process.exit(1);
+  }
+  for (const k of Object.keys(totals)) totals[k] += body[k] ?? 0;
+  console.log(`${label}: ${body.created} created, ${body.updated} updated, ${body.skipped} skipped`);
+  for (const e of body.errors ?? []) console.warn("  !", e);
 }
-console.log(
-  `groups ${body.groups}, categories ${body.categories}; locations: ${body.created} created, ${body.updated} updated, ${body.skipped} skipped`,
-);
-for (const e of body.errors ?? []) console.warn("  !", e);
+console.log(`done: ${totals.created} created, ${totals.updated} updated, ${totals.skipped} skipped`);
