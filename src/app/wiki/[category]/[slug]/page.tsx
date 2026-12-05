@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { MessageSquare } from "lucide-react";
+import { MapPin, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
@@ -10,7 +10,8 @@ import { WikiEntryCard } from "@/components/shared/wiki-entry-card";
 import { buildMetadata, JsonLd } from "@/lib/seo";
 import { WIKI_CATEGORIES } from "@/lib/constants";
 import { absoluteUrl, formatDate, slugify } from "@/lib/utils";
-import { getAllWikiEntries, getWikiEntry } from "@/services/wordpress";
+import { getAllWikiEntries, getMapData, getWikiEntry } from "@/services/wordpress";
+import { pinsForWikiEntry, URL_KEYS } from "@/lib/map-data";
 import { MOCK_WIKI } from "@/lib/mock-data";
 import type { WikiCategorySlug } from "@/types";
 
@@ -54,7 +55,9 @@ export default async function WikiEntryPage({ params }: PageProps) {
   if (!entry) notFound();
 
   const sections = parseSections(entry.content);
-  const allEntries = await getAllWikiEntries();
+  const [allEntries, mapData] = await Promise.all([getAllWikiEntries(), getMapData()]);
+  const pins = pinsForWikiEntry(mapData.locations, entry);
+  const PIN_LIMIT = 12;
   const related = allEntries.filter((e) => entry.relatedSlugs.includes(e.slug)).slice(0, 4);
 
   return (
@@ -166,6 +169,37 @@ export default async function WikiEntryPage({ params }: PageProps) {
                   </div>
                 ))}
               </dl>
+            </div>
+          )}
+
+          {/* Where to find it: map pins linked to this entry */}
+          {pins.length > 0 && (
+            <div className="glass rounded-lg p-5">
+              <p className="evidence-tag mb-3 flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-neon-pink" aria-hidden="true" />
+                Where to find it
+              </p>
+              <ul className="space-y-2 text-sm">
+                {pins.slice(0, PIN_LIMIT).map((pin) => (
+                  <li key={pin.id}>
+                    <Link
+                      href={`/map?${URL_KEYS.location}=${encodeURIComponent(pin.slug)}`}
+                      className="group flex items-baseline justify-between gap-3 text-muted-foreground transition-colors hover:text-neon-blue"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate group-hover:underline">{pin.title}</span>
+                        {pin.region && <span className="block truncate text-xs text-muted-foreground/70">{pin.region.title}</span>}
+                      </span>
+                      <span className="shrink-0 font-mono text-[11px] uppercase tracking-widest text-neon-pink">Map →</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {pins.length > PIN_LIMIT && (
+                <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+                  +{pins.length - PIN_LIMIT} more on the map
+                </p>
+              )}
             </div>
           )}
 

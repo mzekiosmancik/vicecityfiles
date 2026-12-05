@@ -102,6 +102,7 @@ const locations = base.map(({ p, slug, region, x, y }) => ({
   ...(p.spoiler ? { spoiler: true } : {}),
   ...(p.credit ? { credit: p.credit } : {}),
   ...(p.approx ? { approximate: true } : {}),
+  ...(p.wiki ? { wiki: p.wiki } : {}),
   ...(p.photo || p.tip ? { editor: { ...(p.photo ? { photoRef: p.photo } : {}), ...(p.tip ? { captureTip: p.tip } : {}) } } : {}),
 }));
 

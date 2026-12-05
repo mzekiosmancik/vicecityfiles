@@ -1,7 +1,7 @@
 # VCF Map Tools (WordPress plugin)
 
 An add-on for the map content types WordPress already has: the **Map Locations** post type
-(`map_location`, ACF group `maplocationfields`) and the **Map Categories** taxonomy (`map_category`,
+(`map-location` or `map_location`, ACF group `maplocationfields`) and the **Map Categories** taxonomy (`map-category` or `map_category`,
 ACF group `mapcategoryfields`). It doesn't register those again. It adds:
 
 - **Tools → Import Map Data:** loads `src/data/map-leonida.json` into the existing ACF fields.

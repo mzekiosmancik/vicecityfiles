@@ -16,7 +16,24 @@ The Leonida map art is our own neon redraw. It is traced from a reference poster
    then point `art.tiles.url` at it (`src/data/map-sample.ts`, later the WordPress map settings).
 4. **Preview image:** `public/map/leonida.webp` (1600 px wide) is the fallback when tiles aren't used.
 
-# Map data pipeline
+# Day map (current)
+
+The live map uses the day tile pyramid in `public/map/tiles/leonida/day/{z}/{y}/{x}.jpg` (zooms 8–16,
+row folders then column files), set up as `LEONIDA_DAY_ART` in `src/data/map-leonida.ts`. Pin x/y are
+pixels of its 16384×16384 zoom-14 image.
+
+# Map data pipeline (current)
+
+1. **Build** from the pin export CSV:
+   `node scripts/map/import-pins-csv.mjs path/to/map-pins.csv` → `src/data/map-leonida.json`.
+   Every CSV category needs an entry in `CATEGORY_MAP` (group, icon, colour, shown by default,
+   trackable); an unknown one stops the build. Commit the JSON: the site uses it until WordPress has map data.
+2. **Import into WordPress** (needs the VCF Map Tools plugin, `wordpress/dist/vcf-map.zip`):
+   `node scripts/map/import-wp.mjs --send` with `WP_IMPORT_USER` / `WP_IMPORT_APP_PASSWORD` in `.env.local`.
+   It sends pins in batches of 150; if it stops, run it again (pins already there are skipped).
+   Add `--update` to refresh pins that already exist.
+
+# Old map data pipeline (traced poster art, superseded)
 
 Places come from `docs/leonida-locations-research.md` (public sources, our own words, no Map Genie data).
 

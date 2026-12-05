@@ -1,0 +1,4 @@
+title,slug,summary,content,stat:Class,stat:Seats,credit
+Import Test (delete me),vcf-import-test,Test entry from the content importer. Safe to delete.,"First paragraph of the importer test.
+
+Second paragraph, to check paragraphs come through.",Test,2,Importer test
